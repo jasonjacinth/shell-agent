@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -o pipefail
+
+SA_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SA_ROOT="$(cd "$SA_BIN_DIR/.." && pwd)"
+
+# shellcheck source=../lib/shell_agent.sh
+source "$SA_ROOT/lib/shell_agent.sh"
+
+main() {
+  local command="${1:-help}"
+  shift || true
+
+  case "$command" in
+    help|--help|-h)
+      sa_usage
+      ;;
+    version|--version|-v)
+      printf 'shell-agent %s\n' "$SA_VERSION"
+      ;;
+    project-commit)
+      sa_project_commit "$@"
+      ;;
+    run)
+      sa_run_monitored "$@"
+      ;;
+    logs)
+      sa_logs "$@"
+      ;;
+    sysinfo)
+      sa_sysinfo
+      ;;
+    template)
+      local subcommand="${1:-}"
+      shift || true
+      case "$subcommand" in
+        new)
+          sa_template_new "$@"
+          ;;
+        help|--help|-h|'')
+          sa_usage
+          ;;
+        *)
+          sa_die "unknown template command: $subcommand"
+          return 1
+          ;;
+      esac
+      ;;
+    *)
+      sa_die "unknown command: $command"
+      sa_usage >&2
+      return 1
+      ;;
+  esac
+}
+
+main "$@"

@@ -1,0 +1,16 @@
+tmp/
+dist/
+.env
+.env.*
+!.env.example
+shell-agent-walkthrough.md
+.agents/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Bash tooling caches
+.shellcheckrc.local
